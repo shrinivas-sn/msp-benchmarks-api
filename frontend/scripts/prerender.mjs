@@ -5,9 +5,19 @@ import React from 'react';
 import { renderToString } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
 import { createServer, loadEnv } from 'vite';
+import {
+  buildBreadcrumbListJsonLd,
+  buildLlmsFullTxt,
+  buildLlmsTxt,
+  buildOpenApiSpec,
+  buildTechArticleJsonLd,
+  stripHtml,
+} from './geo.mjs';
 
 const projectDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const distDir = path.join(projectDir, 'dist');
+const manifest = JSON.parse(await fs.readFile(path.join(projectDir, '..', 'api.json'), 'utf8'));
+const buildDate = '2026-12-01';
 const fileEnv = loadEnv('production', projectDir, '');
 const productionHost = process.env.SITE_URL || fileEnv.SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL && `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`) || 'https://msp-benchmarks-api.vercel.app';
 const siteUrl = new URL(productionHost);
@@ -66,29 +76,42 @@ try {
       file: path.join(distDir, 'guides', g.id, 'index.html'),
       title: seoTitle,
       description: g.summary,
-      article: {
-        '@context': 'https://schema.org',
-        '@type': 'TechArticle',
-        'headline': g.title,
-        'description': g.summary,
-        'datePublished': '2026-10-06T00:00:00.000Z',
-        'author': {
-          '@type': 'Organization',
-          'name': 'India MSP Benchmark API'
-        },
-        'publisher': {
-          '@type': 'Organization',
-          'name': 'India MSP Benchmark API'
-        }
-      }
+      guide: g,
+      breadcrumbLabel: g.title,
+      article: buildTechArticleJsonLd({
+        guide: g,
+        siteName: manifest.name,
+        siteUrl: siteUrl.origin,
+        buildDate,
+      }),
     };
   });
 
+  const breadcrumbLabels = {
+    '/docs': 'API Documentation',
+    '/playground': 'Playground',
+    '/guides': 'Guides',
+    '/status': 'Status',
+  };
+
   const allPages = [...mainPages, ...guidePages];
+  let docsBody = '';
+  const guideBodies = [];
 
   for (const page of allPages) {
     const body = renderToString(React.createElement(MemoryRouter, { initialEntries: [page.route] }, React.createElement(AppContent)));
+    if (page.route === '/docs') docsBody = stripHtml(body);
+    if (page.guide) guideBodies.push({ id: page.guide.id, title: page.guide.title, text: stripHtml(body) });
+
     const canonical = new URL(page.route, siteUrl).href;
+    const includeWebApi = page.route === '/' || page.route === '/docs';
+    const extraLd = [];
+    if (page.article) extraLd.push(page.article);
+    const crumbLabel = page.breadcrumbLabel || breadcrumbLabels[page.route];
+    if (crumbLabel) {
+      extraLd.push(buildBreadcrumbListJsonLd({ route: page.route, label: crumbLabel, siteUrl: siteUrl.origin }));
+    }
+
     let html = template
       .replace('<div id="root"></div>', `<div id="root">${body}</div>`)
       .replace(/<title>[^<]*<\/title>/, `<title>${escapeXml(page.title)}</title>`)
@@ -96,9 +119,17 @@ try {
       .replace(/<link rel="canonical" href="[^"]*"\s*\/?>/, `<link rel="canonical" href="${escapeXml(canonical)}" />`)
       .replace(/<meta property="og:url" content="[^"]*"\s*\/?>/, `<meta property="og:url" content="${escapeXml(canonical)}" />`);
 
-    if (page.article) {
-      const ldJson = `<script type="application/ld+json">${JSON.stringify(page.article)}</script>`;
-      html = html.replace('</head>', `  ${ldJson}\n  </head>`);
+    if (!includeWebApi) {
+      html = html.replace(/[ \t]*<!--WEBAPI-LD-START-->[\s\S]*?<!--WEBAPI-LD-END-->\n?/, '');
+    } else {
+      html = html.replace(/\s*<!--WEBAPI-LD-(?:START|END)-->/g, '');
+    }
+
+    if (extraLd.length) {
+      const ldScripts = extraLd
+        .map((obj) => `  <script type="application/ld+json">${JSON.stringify(obj)}</script>`)
+        .join('\n');
+      html = html.replace('</head>', `${ldScripts}\n  </head>`);
     }
 
     await fs.mkdir(path.dirname(page.file), { recursive: true });
@@ -110,6 +141,7 @@ try {
   const notFoundBody = renderToString(React.createElement(MemoryRouter, { initialEntries: ['/__not-found__'] }, React.createElement(AppContent)));
   const notFoundHtml = template
     .replace('<div id="root"></div>', `<div id="root">${notFoundBody}</div>`)
+    .replace(/[ \t]*<!--WEBAPI-LD-START-->[\s\S]*?<!--WEBAPI-LD-END-->\n?/, '')
     .replace(/<title>[^<]*<\/title>/, '<title>Page Not Found — India MSP Benchmarks API</title>')
     .replace(/<meta name="description" content="[^"]*"\s*\/>/, '<meta name="description" content="The requested documentation or explorer page does not exist." />')
     .replace(/\s*<link rel="canonical" href="[^"]*"\s*\/?>/, '')
@@ -121,7 +153,7 @@ try {
   const sitemapEntries = allPages.map((page) => {
     const loc = new URL(page.route, siteUrl).href;
     const priority = page.route === '/' ? '1.0' : page.route.startsWith('/guides/') ? '0.7' : '0.8';
-    return `  <url>\n    <loc>${escapeXml(loc)}</loc>\n    <lastmod>2026-10-06</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>${priority}</priority>\n  </url>`;
+    return `  <url>\n    <loc>${escapeXml(loc)}</loc>\n    <lastmod>${buildDate}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>${priority}</priority>\n  </url>`;
   }).join('\n');
 
   await fs.writeFile(
@@ -135,7 +167,20 @@ try {
     `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl.href}sitemap.xml\n`
   );
 
-  console.log(`[prerender] Rendered ${allPages.length} static pages, 404.html, sitemap.xml & robots.txt.`);
+  await fs.writeFile(
+    path.join(distDir, 'llms.txt'),
+    buildLlmsTxt({ manifest, guides: MSP_GUIDES, portalUrl: siteUrl.origin })
+  );
+  await fs.writeFile(
+    path.join(distDir, 'llms-full.txt'),
+    buildLlmsFullTxt({ manifest, guides: MSP_GUIDES, portalUrl: siteUrl.origin, docsBody, guideBodies })
+  );
+  await fs.writeFile(
+    path.join(distDir, 'openapi.json'),
+    `${JSON.stringify(buildOpenApiSpec({ manifest }), null, 2)}\n`
+  );
+
+  console.log(`[prerender] Rendered ${allPages.length} static pages, 404.html, sitemap.xml, robots.txt, llms.txt, llms-full.txt & openapi.json.`);
 } finally {
   await vite.close();
 }

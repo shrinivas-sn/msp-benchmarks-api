@@ -227,6 +227,14 @@ export default function DocsPage() {
         <p style={{ color: 'var(--text-muted)', fontSize: '0.9375rem', maxWidth: '720px' }}>
           Complete REST endpoint specifications, request parameters, rate limits, and JSON schemas for statutory Indian agricultural MSP data.
         </p>
+        <p style={{ color: 'var(--text-muted)', fontSize: '0.8125rem', marginTop: '0.5rem' }}>
+          Machine-readable specs:{' '}
+          <a href="/openapi.json" style={{ fontFamily: 'var(--font-mono)' }}>openapi.json</a>
+          {' · '}
+          <a href="/llms.txt" style={{ fontFamily: 'var(--font-mono)' }}>llms.txt</a>
+          {' · '}
+          <a href="/llms-full.txt" style={{ fontFamily: 'var(--font-mono)' }}>llms-full.txt</a>
+        </p>
       </div>
 
       {/* Conventions and Headers Callout */}

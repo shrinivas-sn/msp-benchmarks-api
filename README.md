@@ -39,3 +39,9 @@ npm start
 - **Primary Source:** Commission for Agricultural Costs and Prices (CACP), Department of Agriculture & Farmers Welfare (`https://cacp.da.gov.in`).
 - **Gazette & Cost Benchmarks:** Cabinet Committee on Economic Affairs (CCEA) notifications via Press Information Bureau (`https://pib.gov.in`).
 - **License:** Sourced from government gazettes and public-domain open notifications catalogued under Government Open Data License (GODL-India).
+
+## Licence
+
+- **Code:** Licensed under the [MIT License](LICENSE).
+- **Dataset:** Government Open Data License - India (GODL-India) and Department of Agriculture terms (sourced from CACP and CCEA notifications). Keep source attribution with downstream use.
+

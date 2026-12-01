@@ -48,7 +48,7 @@ export default function StatusPage() {
             System & Data Integrity Status
           </h1>
           <p style={{ color: 'var(--text-muted)', fontSize: '0.9375rem' }}>
-            Real-time operational health, upstream CACP source parity, and statutory dataset snapshot freshness.
+            Real-time operational health, upstream CACP source parity, and statutory dataset snapshot freshness. Last updated: 01 Dec 2026.
           </p>
         </div>
 

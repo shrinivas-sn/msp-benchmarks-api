@@ -105,7 +105,7 @@ export default function GuidesPage() {
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', alignItems: 'center', fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: '0.75rem' }}>
               <span className="tag tag-kharif">{selectedGuide.category}</span>
               <span>• {selectedGuide.readTime}</span>
-              <span>• Published {selectedGuide.date}</span>
+              <span>• Published {selectedGuide.date} · Last updated: 01 Dec 2026</span>
               <span>• By {selectedGuide.author}</span>
             </div>
 
