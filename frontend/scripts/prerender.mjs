@@ -6,17 +6,22 @@ import { renderToString } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
 import { createServer, loadEnv } from 'vite';
 import {
+  buildAboutPageGraph,
   buildBreadcrumbListJsonLd,
   buildLlmsFullTxt,
   buildLlmsTxt,
   buildOpenApiSpec,
   buildTechArticleJsonLd,
+  buildWebApiGraph,
+  jsonLdScript,
   stripHtml,
 } from './geo.mjs';
 
 const projectDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const distDir = path.join(projectDir, 'dist');
 const manifest = JSON.parse(await fs.readFile(path.join(projectDir, '..', 'api.json'), 'utf8'));
+const identity = JSON.parse(await fs.readFile(path.join(projectDir, 'src', 'content', 'identity.json'), 'utf8'));
+const about = JSON.parse(await fs.readFile(path.join(projectDir, 'src', 'content', 'about.json'), 'utf8'));
 const buildDate = '2026-12-01';
 const fileEnv = loadEnv('production', projectDir, '');
 const productionHost = process.env.SITE_URL || fileEnv.SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL && `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`) || 'https://msp-benchmarks-api.vercel.app';
@@ -60,6 +65,12 @@ try {
       file: path.join(distDir, 'status', 'index.html'),
       title: 'Service Status & Uptime — India MSP API',
       description: 'Operational uptime, upstream CACP source parity, and latest dataset snapshot synchronization metrics.'
+    },
+    {
+      route: '/about',
+      file: path.join(distDir, 'about', 'index.html'),
+      title: `About — ${manifest.name}`,
+      description: about.summary,
     }
   ];
 
@@ -83,6 +94,7 @@ try {
         siteName: manifest.name,
         siteUrl: siteUrl.origin,
         buildDate,
+        identity,
       }),
     };
   });
@@ -92,6 +104,7 @@ try {
     '/playground': 'Playground',
     '/guides': 'Guides',
     '/status': 'Status',
+    '/about': 'About',
   };
 
   const allPages = [...mainPages, ...guidePages];
@@ -122,12 +135,17 @@ try {
     if (!includeWebApi) {
       html = html.replace(/[ \t]*<!--WEBAPI-LD-START-->[\s\S]*?<!--WEBAPI-LD-END-->\n?/, '');
     } else {
-      html = html.replace(/\s*<!--WEBAPI-LD-(?:START|END)-->/g, '');
+      const webApiScript = `  ${jsonLdScript(buildWebApiGraph({ identity, manifest }))}`;
+      html = html.replace(/[ \t]*<!--WEBAPI-LD-START-->[\s\S]*?<!--WEBAPI-LD-END-->/, webApiScript);
+    }
+
+    if (page.route === '/about') {
+      extraLd.push(buildAboutPageGraph({ identity, about }));
     }
 
     if (extraLd.length) {
       const ldScripts = extraLd
-        .map((obj) => `  <script type="application/ld+json">${JSON.stringify(obj)}</script>`)
+        .map((obj) => `  ${jsonLdScript(obj)}`)
         .join('\n');
       html = html.replace('</head>', `${ldScripts}\n  </head>`);
     }
@@ -169,15 +187,15 @@ try {
 
   await fs.writeFile(
     path.join(distDir, 'llms.txt'),
-    buildLlmsTxt({ manifest, guides: MSP_GUIDES, portalUrl: siteUrl.origin })
+    buildLlmsTxt({ manifest, guides: MSP_GUIDES, portalUrl: siteUrl.origin, identity })
   );
   await fs.writeFile(
     path.join(distDir, 'llms-full.txt'),
-    buildLlmsFullTxt({ manifest, guides: MSP_GUIDES, portalUrl: siteUrl.origin, docsBody, guideBodies })
+    buildLlmsFullTxt({ manifest, guides: MSP_GUIDES, portalUrl: siteUrl.origin, docsBody, guideBodies, identity })
   );
   await fs.writeFile(
     path.join(distDir, 'openapi.json'),
-    `${JSON.stringify(buildOpenApiSpec({ manifest }), null, 2)}\n`
+    `${JSON.stringify(buildOpenApiSpec({ manifest, identity }), null, 2)}\n`
   );
 
   console.log(`[prerender] Rendered ${allPages.length} static pages, 404.html, sitemap.xml, robots.txt, llms.txt, llms-full.txt & openapi.json.`);
