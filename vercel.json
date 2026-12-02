@@ -35,6 +35,10 @@
       "destination": "/playground/index.html"
     },
     {
+      "source": "/about",
+      "destination": "/about/index.html"
+    },
+    {
       "source": "/status",
       "destination": "/status/index.html"
     }
