@@ -1,0 +1,12 @@
+{
+  "summary": "Why the MSP & Crop Benchmark API exists: India's Minimum Support Prices and CACP cost benchmarks as JSON, who built it, and how to report issues.",
+  "problem": "Minimum Support Prices and CACP cost-of-production figures are announced in press releases and reports each season. Lenders, insurers and researchers who need them across years have to collect them by hand.",
+  "whyBuilt": "I built this API to serve recommended and fixed MSPs and A2+FL cost benchmarks for 28 crops from 2010 to 2026/27 with one keyless request. It complements the Mandi Price API: market prices there, statutory floor prices here.",
+  "audiences": [
+    "Agri-fintech lenders and crop-insurance teams",
+    "Policy researchers and students",
+    "Developers of farmer and agri-market apps"
+  ],
+  "howMade": "The figures are compiled from CACP reports and the Cabinet Committee on Economic Affairs' MSP decisions.",
+  "updated": "2026-12-02"
+}
