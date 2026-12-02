@@ -80,7 +80,7 @@ export default function AboutPage() {
             </dl>
           </section>
 
-          <section>
+          <section id="contact">
             <h2 className="about-h2">Contact</h2>
             <p className="about-p" style={{ marginBottom: '0.85rem' }}>
               Pick what fits your message to pre-fill an email with the fields I need to act on it.
