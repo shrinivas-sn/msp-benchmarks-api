@@ -34,3 +34,5 @@ lerna-debug.log*
 
 # SEO working directory (plan, briefs, authority)
 seo/
+
+.vercel
