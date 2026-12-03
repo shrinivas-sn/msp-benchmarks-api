@@ -738,21 +738,62 @@ main {
   margin: 0 auto;
 }
 
+.docs-grid {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.docs-sidebar {
+  position: sticky;
+  top: 4.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.9rem;
+}
+
+.docs-nav-link {
+  display: flex;
+  align-items: baseline;
+  font-size: 0.8rem;
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+  padding: 0.45rem 0.55rem;
+  border-radius: 5px;
+  overflow-wrap: anywhere;
+  transition: background-color var(--duration-fast) ease, color var(--duration-fast) ease;
+}
+
+.docs-nav-link:hover {
+  background: var(--bg-card-subtle);
+  color: var(--text-main);
+}
+
+.doc-block,
 .endpoint-block {
   background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 1.5rem;
   margin-bottom: 1.5rem;
+  min-width: 0;
 }
 
+.endpoint-badge-row,
 .endpoint-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem;
   margin-bottom: 0.75rem;
 }
 
+.method-tag,
 .method-badge {
   font-size: 0.75rem;
   font-weight: 700;
@@ -762,6 +803,64 @@ main {
   background: var(--primary-light);
   color: var(--primary);
   border: 1px solid var(--primary-border);
+}
+
+.guides-grid {
+  display: grid;
+  grid-template-columns: minmax(260px, 320px) minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.sla-bar {
+  display: grid;
+  grid-template-columns: repeat(30, minmax(0, 1fr));
+  gap: 3px;
+  margin-bottom: 0.5rem;
+}
+
+.sla-segment {
+  height: 24px;
+  border-radius: 3px;
+  background: var(--primary);
+  opacity: 0.9;
+}
+
+.text-primary {
+  color: var(--primary);
+}
+
+.animate-enter {
+  animation: mspEnter var(--duration-base) var(--ease-out) both;
+}
+
+.delay-1 { animation-delay: 40ms; }
+.delay-2 { animation-delay: 80ms; }
+.delay-3 { animation-delay: 120ms; }
+.delay-4 { animation-delay: 160ms; }
+
+@keyframes mspEnter {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.spin {
+  animation: mspSpin 0.9s linear infinite;
+}
+
+@keyframes mspSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@media (max-width: 860px) {
+  .docs-grid,
+  .guides-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .docs-sidebar {
+    position: static;
+  }
 }
 
 .endpoint-path {

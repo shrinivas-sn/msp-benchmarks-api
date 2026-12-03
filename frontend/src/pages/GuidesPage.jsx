@@ -36,7 +36,7 @@ export default function GuidesPage() {
       </div>
 
       {/* Main Grid: Directory Sidebar + Article Reader */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(280px, 340px) 1fr', gap: '1.5rem', alignItems: 'start' }}>
+      <div className="guides-grid">
         {/* Navigation Sidebar */}
         <aside style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
           <div className="search-input-wrapper">
