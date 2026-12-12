@@ -77,6 +77,9 @@ export default function HomePage() {
           A high-availability, zero-auth public REST service providing statutory agricultural floor prices,
           CACP recommendations, and production cost (A2+FL) guaranteed return margins from 2010 through 2026/27.
         </p>
+        <p>
+          <Link to="/msp-price-list">MSP price list: kharif and rabi crops</Link>
+        </p>
 
         {/* Tabbed Interactive Code Terminal */}
         <div style={{ maxWidth: '700px', margin: '0 auto', textAlign: 'left' }}>

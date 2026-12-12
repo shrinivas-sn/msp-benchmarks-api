@@ -49,6 +49,12 @@ try {
       description: 'Complete REST endpoint specifications, request parameters, and response schemas for Indian agricultural MSP data.'
     },
     {
+      route: '/msp-price-list',
+      file: path.join(distDir, 'msp-price-list', 'index.html'),
+      title: 'MSP Price List — Kharif and Rabi Crops, Latest Season',
+      description: "Latest minimum support price (MSP) list for kharif and rabi crops, with last year's price and the increase, from CACP and CCEA. Free."
+    },
+    {
       route: '/playground',
       file: path.join(distDir, 'playground', 'index.html'),
       title: 'API Interactive Playground — India MSP API',
@@ -101,6 +107,7 @@ try {
 
   const breadcrumbLabels = {
     '/docs': 'API Documentation',
+    '/msp-price-list': 'MSP Price List',
     '/playground': 'Playground',
     '/guides': 'Guides',
     '/status': 'Status',

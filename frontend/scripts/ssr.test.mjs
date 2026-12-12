@@ -31,6 +31,11 @@ test('renders /about page with creator identity, scope bounds, contact selector 
     );
     assert.ok(homeHtml.includes('href="/about"'));
     assert.ok(homeHtml.includes(identity.person.name));
+
+    const toolHtml = renderToString(
+      React.createElement(MemoryRouter, { initialEntries: ['/msp-price-list'] }, React.createElement(AppContent))
+    );
+    assert.ok(toolHtml.includes('MSP price list: kharif and rabi crops'));
   } finally {
     await vite.close();
   }

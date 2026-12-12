@@ -23,6 +23,10 @@
       "destination": "/docs/index.html"
     },
     {
+      "source": "/msp-price-list",
+      "destination": "/msp-price-list/index.html"
+    },
+    {
       "source": "/guides",
       "destination": "/guides/index.html"
     },

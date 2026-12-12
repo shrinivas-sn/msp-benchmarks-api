@@ -4,6 +4,7 @@ import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import HomePage from './pages/HomePage';
 import DocsPage from './pages/DocsPage';
+import MspPriceListPage from './pages/MspPriceListPage';
 import PlaygroundPage from './pages/PlaygroundPage';
 import StatusPage from './pages/StatusPage';
 import GuidesPage from './pages/GuidesPage';
@@ -26,6 +27,7 @@ export function AppContent() {
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/docs" element={<DocsPage />} />
+          <Route path="/msp-price-list" element={<MspPriceListPage />} />
           <Route path="/playground" element={<PlaygroundPage />} />
           <Route path="/guides" element={<GuidesPage />} />
           <Route path="/guides/:id" element={<GuidesPage />} />
