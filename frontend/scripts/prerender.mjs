@@ -39,8 +39,8 @@ try {
     {
       route: '/',
       file: path.join(distDir, 'index.html'),
-      title: 'India Minimum Support Price API — Free Crop MSP Benchmarks',
-      description: 'Free keyless REST API for Indian Minimum Support Prices (MSP) and CACP cost of production benchmarks across 28 crops from 2010 to 2026/27.'
+      title: 'MSP Price List API India — Free Crop MSP 2010–2026-27',
+      description: "Free, keyless API for India's minimum support price (MSP) list: 28 crops from 2010 to 2026-27, kharif and rabi, with CACP cost benchmarks."
     },
     {
       route: '/docs',

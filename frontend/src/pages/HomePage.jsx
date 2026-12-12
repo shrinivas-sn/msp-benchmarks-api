@@ -71,7 +71,7 @@ export default function HomePage() {
       {/* Hero */}
       <section className="hero">
         <h1>
-          Indian Minimum Support Price (MSP) Benchmark API
+          Indian Minimum Support Price (MSP) API
         </h1>
         <p>
           A high-availability, zero-auth public REST service providing statutory agricultural floor prices,
