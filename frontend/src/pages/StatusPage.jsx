@@ -209,7 +209,7 @@ export default function StatusPage() {
             <tr>
               <td><code>GET /v1/freshness</code></td>
               <td><span className="tag tag-kharif">GET</span></td>
-              <td>Edge CDN (s-maxage=3600)</td>
+              <td>Edge CDN (s-maxage=86400)</td>
               <td><span className="margin-pill"><IconCheck size={12} style={{ marginRight: '0.2rem' }} /> Operational</span></td>
               <td>100 req / 15m</td>
             </tr>
